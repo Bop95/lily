@@ -7,22 +7,30 @@
 <style>
   html,body{margin:0;height:100%;background:#000;overflow:hidden}
   canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-  #music{position:fixed;right:12px;bottom:12px;width:200px;height:200px;border:0}
+  #msg{position:fixed;left:0;right:0;bottom:6vh;margin:0 auto;max-width:36em;padding:0 24px;text-align:center;color:#fbe4ec;
+    font:300 clamp(17px,2.1vw,25px)/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-shadow:0 0 14px #000,0 0 6px #000,0 0 2px #000;pointer-events:none}
+  #msg span{opacity:0;animation:word 1.2s ease forwards}
+  @keyframes word{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+  #hint{position:fixed;top:16px;left:0;right:0;margin:0;text-align:center;color:#fffc;font:14px system-ui,-apple-system,sans-serif;text-shadow:0 0 8px #000,0 0 3px #000;pointer-events:none}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
-<!-- visible, >=200x200: YouTube's embed rules forbid hidden players -->
-<iframe id="music" title="Âm Thầm Bên Em (Lofi Ver.)" allow="autoplay; encrypted-media"
-  src="https://www.youtube.com/embed/XAhYHdc516k?autoplay=1&loop=1&playlist=XAhYHdc516k&enablejsapi=1"></iframe>
+<audio id="music" src="music.mp3" loop></audio>
+<p id="msg">Anh yêu em nhiều lắm ạ, hôm qua lúc nóng giận anh đã ko suy nghĩ được thấu đáo, nói ra những điều làm em tổn thương và bất an, anh xin lỗi em, em cho anh thêm 1 cơ hội nữa nhé, yêu em</p>
+<p id="hint" hidden>♪ Chạm vào màn hình để bật nhạc</p>
 <script>
-// Browsers block autoplay with sound until the visitor interacts, so start it on the first click or key.
+// Wrap each word in its own span so they fade in one after another.
+const msg = document.getElementById('msg');
+msg.innerHTML = msg.textContent.trim().split(/\s+/).map((w, i) => `<span style="animation-delay:${1 + i * 0.35}s">${w}</span>`).join(' ');
+
+// Browsers block autoplay with sound until the visitor interacts: if blocked, show a hint and start on the first tap or key.
+const music = document.getElementById('music'), hint = document.getElementById('hint');
 function startMusic() {
-  const yt = document.getElementById('music').contentWindow;
-  for (const func of ['unMute', 'playVideo']) yt.postMessage(JSON.stringify({ event: 'command', func, args: [] }), 'https://www.youtube.com');
+  music.play(); hint.hidden = true;
   removeEventListener('click', startMusic); removeEventListener('keydown', startMusic);
 }
-addEventListener('click', startMusic); addEventListener('keydown', startMusic);
+music.play().catch(() => { hint.hidden = false; addEventListener('click', startMusic); addEventListener('keydown', startMusic); });
 </script>
 <script>
 
