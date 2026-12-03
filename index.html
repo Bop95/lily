@@ -25,12 +25,14 @@ const msg = document.getElementById('msg');
 msg.innerHTML = msg.textContent.trim().split(/\s+/).map((w, i) => `<span style="animation-delay:${1 + i * 0.35}s">${w}</span>`).join(' ');
 
 // Browsers block autoplay with sound until the visitor interacts: if blocked, show a hint and start on the first tap or key.
+// touchend is needed because iOS Safari sends no click for taps on non-clickable elements like the canvas.
 const music = document.getElementById('music'), hint = document.getElementById('hint');
+const GESTURES = ['touchend', 'click', 'keydown'];
 function startMusic() {
-  music.play(); hint.hidden = true;
-  removeEventListener('click', startMusic); removeEventListener('keydown', startMusic);
+  music.play().then(() => { hint.hidden = true; for (const ev of GESTURES) removeEventListener(ev, startMusic); }, () => {});
 }
-music.play().catch(() => { hint.hidden = false; addEventListener('click', startMusic); addEventListener('keydown', startMusic); });
+for (const ev of GESTURES) addEventListener(ev, startMusic);
+music.play().then(startMusic, () => { hint.hidden = false; });
 </script>
 <script>
 
